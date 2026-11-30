@@ -1,0 +1,32 @@
+services:
+  # Backend FastAPI Web Service
+  - type: web
+    name: ai-interview-buddy-backend
+    env: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && alembic upgrade head
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: 1440
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ai-interview-buddy-db
+          property: connectionString
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://ai-interview-buddy.vercel.app,http://localhost:5173
+
+databases:
+  # Managed PostgreSQL Database
+  - name: ai-interview-buddy-db
+    databaseName: interview_buddy
+    user: postgres
+    plan: free
