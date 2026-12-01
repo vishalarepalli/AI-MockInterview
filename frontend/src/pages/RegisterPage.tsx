@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { extractErrorMessage } from '../utils/error';
 import { Sparkles, Mail, Lock, User as UserIcon, Briefcase, ArrowRight, AlertCircle, Loader2 } from 'lucide-react';
 
 const ROLES = [
@@ -35,6 +36,19 @@ export const RegisterPage: React.FC = () => {
     e.preventDefault();
     setError(null);
 
+    const trimmedName = fullName.trim();
+    const trimmedEmail = email.trim();
+
+    if (trimmedName.length < 2) {
+      setError('Full name must be at least 2 characters.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+
     if (password.length < 6) {
       setError('Password must be at least 6 characters.');
       return;
@@ -43,16 +57,15 @@ export const RegisterPage: React.FC = () => {
     setIsSubmitting(true);
     try {
       await register({
-        full_name: fullName,
-        email,
+        full_name: trimmedName,
+        email: trimmedEmail,
         password,
         target_role: targetRole,
         experience_level: experienceLevel
       });
       navigate('/dashboard');
-    } catch (err: any) {
-      const msg = err.response?.data?.detail || 'Failed to create account. Please check your information.';
-      setError(msg);
+    } catch (err: unknown) {
+      setError(extractErrorMessage(err, 'Failed to create account. Please check your information.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -86,9 +99,10 @@ export const RegisterPage: React.FC = () => {
               <input
                 type="text"
                 required
+                minLength={2}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Alex Morgan"
+                placeholder="Alex Morgan (min. 2 characters)"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-brandWhite placeholder-slate-600 focus:outline-none focus:border-electric-500 transition-colors"
               />
             </div>
@@ -116,6 +130,7 @@ export const RegisterPage: React.FC = () => {
               <input
                 type="password"
                 required
+                minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 6 characters"

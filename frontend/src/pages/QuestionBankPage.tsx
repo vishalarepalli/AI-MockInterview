@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { questionBankApi, interviewApi } from '../services/api';
+import { extractErrorMessage } from '../utils/error';
 import { QuestionBankItem } from '../types';
 import {
   BookOpen,
@@ -139,10 +140,9 @@ export const QuestionBankPage: React.FC = () => {
         const uniqueNew = newItems.filter((q) => !existingIds.has(q.id));
         return [...uniqueNew, ...prev];
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to generate questions:", err);
-      const msg = err.response?.data?.detail || "AI question generation failed. Please check your connection and try again.";
-      setGenerateError(msg);
+      setGenerateError(extractErrorMessage(err, "AI question generation failed. Please check your connection and try again."));
       setTimeout(() => setGenerateError(null), 6000);
     } finally {
       setIsGenerating(false);

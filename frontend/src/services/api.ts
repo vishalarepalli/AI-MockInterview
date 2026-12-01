@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { extractErrorMessage } from '../utils/error';
 import {
   AuthResponse,
   User,
@@ -27,14 +28,14 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Response interceptor to handle 401s gracefully
+// Response interceptor to handle 401s and normalize error messages gracefully
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
       const isAuthRoute =
-        error.config.url.includes('/api/auth/login') ||
-        error.config.url.includes('/api/auth/register');
+        error.config?.url?.includes('/api/auth/login') ||
+        error.config?.url?.includes('/api/auth/register');
       if (!isAuthRoute) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
@@ -43,6 +44,13 @@ api.interceptors.response.use(
         }
       }
     }
+
+    const parsedMessage = extractErrorMessage(error, error?.message || 'Request failed.');
+    if (error && typeof error === 'object') {
+      error.userMessage = parsedMessage;
+      error.message = parsedMessage;
+    }
+
     return Promise.reject(error);
   }
 );

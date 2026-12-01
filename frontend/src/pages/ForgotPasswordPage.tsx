@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { authApi } from '../services/api';
+import { extractErrorMessage } from '../utils/error';
 import { Mail, ArrowRight, CheckCircle2, AlertCircle, Loader2, KeyRound } from 'lucide-react';
 
 export const ForgotPasswordPage: React.FC = () => {
@@ -17,13 +18,13 @@ export const ForgotPasswordPage: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      const res: any = await authApi.forgotPassword(email);
+      const res: any = await authApi.forgotPassword(email.trim());
       setStatusMsg(res.message);
       if (res.reset_token) {
         setDemoToken(res.reset_token);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to request reset. Please try again.');
+    } catch (err: unknown) {
+      setError(extractErrorMessage(err, 'Failed to request reset. Please try again.'));
     } finally {
       setIsSubmitting(false);
     }

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { interviewApi } from '../services/api';
+import { extractErrorMessage } from '../utils/error';
 import { Interview, Question, Feedback } from '../types';
 import AudioWaveform from '../components/AudioWaveform';
 import ScoreGauge from '../components/ScoreGauge';
@@ -78,9 +79,9 @@ export const InterviewRoomPage: React.FC = () => {
         // Last answered
         setCurrentQuestion(data.questions[data.questions.length - 1]);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to load interview room:', err);
-      setError(err.response?.data?.detail || 'Failed to load interview session.');
+      setError(extractErrorMessage(err, 'Failed to load interview session.'));
     } finally {
       setLoading(false);
     }
@@ -227,9 +228,9 @@ export const InterviewRoomPage: React.FC = () => {
       if (response.is_completed) {
         // Will navigate when user clicks "View Final Report"
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Answer submission failed:', err);
-      setError(err.response?.data?.detail || 'Failed to evaluate answer. Please try again.');
+      setError(extractErrorMessage(err, 'Failed to evaluate answer. Please try again.'));
     } finally {
       setIsSubmitting(false);
     }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { extractErrorMessage } from '../utils/error';
 import { Sparkles, Mail, Lock, ArrowRight, AlertCircle, Loader2 } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
@@ -21,11 +22,10 @@ export const LoginPage: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      await login({ email, password });
+      await login({ email: email.trim(), password });
       navigate(from, { replace: true });
-    } catch (err: any) {
-      const msg = err.response?.data?.detail || 'Failed to sign in. Please verify your credentials.';
-      setError(msg);
+    } catch (err: unknown) {
+      setError(extractErrorMessage(err, 'Failed to sign in. Please verify your credentials.'));
     } finally {
       setIsSubmitting(false);
     }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { interviewApi } from '../services/api';
+import { extractErrorMessage } from '../utils/error';
 import {
   Sparkles,
   Briefcase,
@@ -69,9 +70,9 @@ export const InterviewConfigPage: React.FC = () => {
       });
 
       navigate(`/interview/${interview.id}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to launch interview:", err);
-      setError(err.response?.data?.detail || 'Failed to start interview. Please check your network or try again.');
+      setError(extractErrorMessage(err, 'Failed to start interview. Please check your network or try again.'));
     } finally {
       setIsSubmitting(false);
     }

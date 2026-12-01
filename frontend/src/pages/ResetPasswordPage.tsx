@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { authApi } from '../services/api';
+import { extractErrorMessage } from '../utils/error';
 import { Lock, ArrowRight, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 
 export const ResetPasswordPage: React.FC = () => {
@@ -40,8 +41,8 @@ export const ResetPasswordPage: React.FC = () => {
       setTimeout(() => {
         navigate('/login');
       }, 2500);
-    } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to reset password. Token may have expired.');
+    } catch (err: unknown) {
+      setError(extractErrorMessage(err, 'Failed to reset password. Token may have expired.'));
     } finally {
       setIsSubmitting(false);
     }

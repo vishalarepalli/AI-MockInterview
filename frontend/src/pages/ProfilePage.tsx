@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { userApi } from '../services/api';
+import { extractErrorMessage } from '../utils/error';
 import {
   User as UserIcon,
   Mail,
@@ -50,7 +51,7 @@ export const ProfilePage: React.FC = () => {
 
     try {
       const updated = await userApi.updateProfile({
-        full_name: fullName,
+        full_name: fullName.trim(),
         target_role: targetRole,
         experience_level: experienceLevel,
         bio: bio.trim() ? bio.trim() : undefined,
@@ -59,9 +60,9 @@ export const ProfilePage: React.FC = () => {
       updateUser(updated);
       setSuccessMsg('Profile updated successfully.');
       setTimeout(() => setSuccessMsg(null), 3500);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to update profile:", err);
-      setErrorMsg(err.response?.data?.detail || 'Failed to update profile settings.');
+      setErrorMsg(extractErrorMessage(err, 'Failed to update profile settings.'));
     } finally {
       setIsSubmitting(false);
     }
