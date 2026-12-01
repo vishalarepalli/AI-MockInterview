@@ -8,7 +8,8 @@ import {
   DashboardAnalytics
 } from '../types';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+// Default to same-origin relative path so Vercel rewrites (/api/*) and Vite dev proxy work seamlessly
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
 const api = axios.create({
   baseURL: API_BASE_URL,

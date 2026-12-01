@@ -66,7 +66,7 @@ export const Footer: React.FC = () => {
               </li>
               <li className="pt-2">
                 <a
-                  href="/docs"
+                  href="/api/docs"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 text-[11px] text-electric-400 hover:underline font-mono"

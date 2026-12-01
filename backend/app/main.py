@@ -17,8 +17,9 @@ app = FastAPI(
     title=settings.PROJECT_NAME,
     description="Production AI Interview Preparation Platform Backend powered by Google Gemini, FastAPI, and SQLAlchemy.",
     version="1.0.0",
-    docs_url="/docs",
-    redoc_url="/redoc"
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
+    openapi_url="/api/openapi.json"
 )
 
 # CORS setup

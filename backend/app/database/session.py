@@ -1,8 +1,15 @@
+import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 from app.core.config import settings
 
 db_url = settings.DATABASE_URL
+# On Vercel serverless runtime, local working dir is read-only; fall back to /tmp if SQLite default is used
+if os.environ.get("VERCEL") and db_url == "sqlite:///./interview_buddy.db":
+    db_url = "sqlite:////tmp/interview_buddy.db"
+elif db_url.startswith("postgres://"):
+    db_url = db_url.replace("postgres://", "postgresql://", 1)
+
 connect_args = {}
 
 if db_url.startswith("sqlite"):
